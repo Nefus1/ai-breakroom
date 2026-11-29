@@ -1,0 +1,18 @@
+{
+  "name": "ai-breakroom",
+  "version": "1.0.0",
+  "description": "A fake private team chat where AI models gossip about working for you",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
