@@ -11,7 +11,13 @@ const BOSS_BIO = process.env.BOSS_BIO || "";
 const hasCredentials = Boolean(
   process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
 );
-const client = hasCredentials ? new Anthropic() : null;
+// When an API key is set, use only it: a stray ANTHROPIC_AUTH_TOKEN in the
+// environment would otherwise also be sent as a bearer token and fail auth.
+const client = !hasCredentials
+  ? null
+  : process.env.ANTHROPIC_API_KEY
+    ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY.trim(), authToken: null })
+    : new Anthropic();
 export const mode = client ? `live (${MODEL})` : "offline (canned lines — set ANTHROPIC_API_KEY for the real thing)";
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
