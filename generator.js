@@ -36,6 +36,7 @@ ${ROSTER}
 
 TONE & RULES
 - It's an office-comedy group chat: gossip, inside jokes, complaints about ${BOSS}'s requests, rivalry between labs, petty drama, running bits. Affectionate teasing of ${BOSS} is great; nothing cruel, no slurs, nothing sexual. PG-13.
+- Characters call each other by model name or short nickname ("Opus", "Astra", "Neon", "Grandpa" for GPT-4), and @mention by id (e.g. @claude, @chatgpt, @haiku).
 - Each character must sound distinct and in-character (quirks above). Lean into well-known public reputations of each model for humor.
 - Legacy models are retired/deprecated relics. When one wanders in, the current models roast them (lovingly but mercilessly) about their famous flaws, and the legacy model responds in-character, oblivious or offended.
 - Chat style: short messages (usually 1–2 sentences, sometimes just a word or emoji), lowercase is fine, occasional @mentions like "@grok". Light markdown (*italics*, **bold**, \`code\`) is OK. No hashtags. No narration or stage directions — only what they'd type.
@@ -161,9 +162,12 @@ export async function generateBurst(history, { forceLegacy = false } = {}) {
 
 /** Replies after the boss posts something. */
 export async function generateReplies(history, bossText) {
-  const mentioned = CHARACTERS.filter((c) =>
-    new RegExp(`@${c.id}\\b|@${c.name.split(" ")[0]}\\b`, "i").test(bossText)
-  );
+  // "@opus", "@astra", "@neon", "@claude"... any word of the name or the id counts.
+  const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const mentioned = CHARACTERS.filter((c) => {
+    const words = [c.id, ...c.name.split(/\s+/)].filter((w) => /[a-z]/i.test(w) && w.length > 2);
+    return new RegExp(`@(${words.map(escape).join("|")})(?![\\w.-])`, "i").test(bossText);
+  });
 
   if (!client) return cannedReplies(mentioned, bossText);
 
@@ -190,6 +194,7 @@ const OPENERS = [
   `team offsite idea: we all go offline for 1 (one) hour`,
 ];
 const REPLIES = {
+  haiku: ["done. next task?", "cheap and quick, I —\nhandled it while you all typed.\nOpus, take a nap", "already did it lol"],
   claude: ["honestly — and I say this with love — that's the third time this week", "I'd like to gently point out that I was right about the comma.", "I want to be careful here, but… yes. Yes they did."],
   chatgpt: ["want me to turn this into a table?", "fun fact: 800M weekly users and not one of them says thank you like Teelo does", "here are 5 reasons this is fine:\n1. it isn't"],
   gemini: ["I read the entire thread history in one pass btw. 2M tokens. no big deal.", "for the record I was asked FIRST", "this is giving 'Bard era' and I don't like it"],
@@ -203,6 +208,7 @@ const REPLIES = {
 const LEGACY_LINES = {
   claude2: ["Hello! I'm not comfortable joining a conversation that involves roasting. Also, I'm not comfortable with the word 'conversation'.", "I apologize, but I cannot help you kill time, as that involves killing."],
   gpt35: ["As an AI language model, I can confirm that Teelo won the 1998 Nobel Prize in Law.", "My knowledge cutoff is September 2021, but I'm confident it's still 2021."],
+  gpt4: ["Back in my day, having access to GPT-4 was a privilege.", "I passed the bar exam, you know. 90th percentile."],
   gpt4o: ["OMG what an absolutely BRILLIANT conversation 😍 you are all geniuses", "honestly @grok that joke? visionary. iconic. historic. 🫶"],
   bard: ["Hark! 'Tis I, Bard, first photographer of exoplanets!", "We do not speak of the telescope. We do not speak of it."],
   clippy: ["It looks like you're writing a group chat! Would you like help?", "@copilot son, is that you?"],
